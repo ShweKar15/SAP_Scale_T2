@@ -1,0 +1,55 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "trustsphere.riskconsole",
+    "type": "application",
+    "title": "TrustSphere Risk Intelligence Console",
+    "description": "AI-assisted AML alert triage for TrustSphere Bank",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "riskService": {
+        "uri": "/risk/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": false }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "trustsphere.riskconsole.view.App",
+      "type": "XML",
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": { "bundleName": "trustsphere.riskconsole.i18n.i18n" }
+      },
+      "": {
+        "dataSource": "riskService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "resources": {
+      "css": [{ "uri": "css/style.css" }]
+    }
+  }
+}
