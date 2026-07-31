@@ -1,0 +1,372 @@
+PUBLIC
+
+
+
+
+SCALE 2026
+Business Case Deck: Transforming Financial Risk Analysis with SAP
+Contents
+Company Profile and Details ......................................................................................................................... 3
+   Background ............................................................................................................................................. 3
+      Current Metrics....................................................................................................................................... 4
+      Company Challenges .............................................................................................................................. 4
+      Tactical Challenges.................................................................................................................................. 5
+      Stakeholder Interview Notes .................................................................................................................. 5
+      Regulatory and Governance Update ...................................................................................................... 6
+Case Guidelines ............................................................................................................................................. 8
+   Your Task................................................................................................................................................. 8
+   For Business Participants ........................................................................................................................ 8
+   For Technical Participants....................................................................................................................... 8
+Grading Criteria ........................................................................................................................................... 10
+   Business Aspect .................................................................................................................................... 10
+   Technical Aspect ................................................................................................................................... 11
+
+
+
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   2 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+Company Profile and Details
+
+
+
+
+Background
+TrustSphere Bank is a multinational financial institution responsible for facilitating high-value transactions
+across many countries in North America, Europe and Asia. Its clients include multinational corporations,
+institutional investors and more. The bank processes over 100,000 high-value transactions annually, with
+many individual transactions exceeding the high value threshold.
+
+
+ Attribute                                     Detail
+ Industry                                      Financial Services / Banking
+ Key offering                                  High-value cross-border payments, trade finance, and financial risk management
+                                               for institutional clients
+ Operational footprint                         North America (New York, Toronto), Europe (Frankfurt HQ, London, Amsterdam),
+                                               Asia (Singapore regional hub, Ho Chi Minh City, Jakarta, Seoul), Compliance
+                                               Operations Centre in Singapore
+ Client base                                   Approx. 2,400 corporate and institutional relationships; multinational corporations,
+                                               institutional investors, non-bank financial institutions
+ High-value cross-border                       118,400 (FY2023: 100,200)
+ transactions, FY2025
+ Group revenue, FY2025                         USD 1.9B (Europe 54%, North America 27%, Asia 19%)
+ Employees                                     Approx. 6,100, of whom 210 are financial crime operations analysts
+Figures are drawn from the FY2025 Annual Operating Review unless otherwise stated.
+
+
+
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   3 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+In recent years, the volume and complexity of cross-border transactions have increased significantly, driven
+by technological development, digital trade and globalisation. At the same time, financial crime has
+evolved, leveraging multi-layered corporate structures, rapid fund movements, and emerging technologies.
+Regulatory expectations surrounding anti-money laundering (AML), know-your-customer (KYC) and AI
+governance have also intensified.
+
+The Board mandate (excerpt from the February 2026 Board minute): “Management is directed to present
+a transformation roadmap that delivers demonstrable improvement in financial crime risk management
+effectiveness and efficiency within 12 to 18 months, within the approved envelope, without compromising
+our regulatory standing in any jurisdiction. The Board explicitly does not require that every problem be
+solved in this horizon; it requires that the right problems be solved first.”
+
+Current Metrics
+TrustSphere’s current risk management processes rely heavily on rule-based systems, manual reviews, and
+regionally fragmented data. While these controls maintain baseline operations and compliance, they result
+in inconsistent risk visibility, high false positive rates, delayed decision-making and rising operational costs.
+The following summary table was prepared by Group Strategy for February 2026.
+
+
+  Metric                                                                   Reported value                             Source
+
+  Manual review time per escalated case                                    1 - 3 days                                 Compliance Ops estimate
+
+  False positive rate (AML alerts)                                         90 - 95%                                   Group Compliance dashboard
+
+  Alert Volume                                                             12,000                                     Group Compliance dashboard
+
+  High-value transactions per year                                         118,400                                    Payments MI
+
+  Approval delay (high-value payments)                                     3 business days                            Client Services survey
+
+  Corporate client exits, FY2025                                           14 (FY2024: 9)                             Coverage teams
+
+  Compliance and fincrime operating cost                                   +25% over 2 years (FY2023                  Finance
+  growth                                                                   - FY2025)
+
+
+
+Following recent feedback and increasing costs, the Board has determined that the existing risk framework
+is neither sustainable nor scalable. They have launched a strategic initiative to redesign the bank’s financial
+risk capabilities whilst seizing the opportunity to incorporate new technologies.
+
+Company Challenges
+IT infrastructure was not a focus for TrustSphere Bank until now, and it lacks a strategic direction for
+managing risk technology. Running on siloed and regionally fragmented systems with no integration across
+departments and geographies, the bank now understands the need to set its foundation right. TrustSphere
+seeks to work with a software vendor who can help execute its risk technology transformation journey and
+become an intelligent, compliant and sustainable enterprise.
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   4 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+Tactical Challenges
+
+      •     Outdated Risk Management Framework
+            Current risk detection processes rely on static thresholds and rules paired with manual reviews.
+            These are unable to detect complex fraud patterns and money laundering schemes, lead to high
+            false positive rates, and miss emerging risks. A new unified framework that supports adaptive risk
+            detection is required.
+
+      •     Operational Inefficiency
+            Manual reviews and risk assessment processes slow down the approval process, increasing
+            operational costs and customer frustration. Rising workloads are unsustainable and limit the bank’s
+            ability to scale operations. Faster risk evaluation and prioritisation of high-risk cases are needed to
+            increase operational efficiency.
+
+      •     Regulatory Intensity
+            The bank operates under heightened supervisory attention in two jurisdictions following its 2025
+            examinations. Any use of AI in financial crime decisioning must satisfy explainability, human-
+            accountability and model risk management expectations.
+
+Stakeholder Interview Notes
+Context: The notes below were taken by the Group Strategy Team during a strategic meeting. They are
+paraphrased, not verbatim, and reflects each stakeholder’s perspective and incentives.
+
+Elena Marchetti – Group Chief Risk Officer (CRO)
+
+      •     Explainability is non-negotiable. Every financial crime decision must produce a reason a human
+            investigator can understand, and a human remains accountable for every SAR decision.
+
+      •     The real issue is not the false-positive rate. We need to identify which alerts consume investigators
+            and which create the greatest regulatory exposure when they remain unresolved.
+
+      •     Model validation is a hard constraint. Our validation team has a four- to six-month backlog, so any
+            proposal involving a model must include that lead time within the 18-month remediation window.
+
+      •     I am neutral on technology direction as long as the sequencing supports the remediation deadline,
+            which is not negotiable.
+
+Priya Raghavan - Group Chief Operating Officer (COO)
+
+      •     The Board has seen financial crime operating costs rise 25% over the past two years. My target is a
+            30% reduction in cost-per-case within 18 months through smarter automation and better
+            prioritization.
+
+      •     We are under a hiring freeze and facing high attrition, so adding headcount is not a sustainable
+            solution.
+
+      •     If backlogs continue to grow, we may be forced to rely on expensive contractors, which would
+            increase operating costs further.
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   5 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+      •     Client experience matters as well. Payment delays have been linked to customer churn, and we
+            need to address the operational causes behind those delays.
+
+Daniel Okafor – Group Chief Technology Officer (CTO)
+
+      •     The architecture I believe in costs about USD 11.8M and takes 24–30 months. It exceeds our
+            current budget and timeline, but I believe the constraints—not the architecture—are wrong.
+
+      •     Regional pilots worry me. Temporary solutions often become permanent exceptions that require
+            costly re-platforming later.
+
+      •     One reality check: Europe’s core banking platform is over 15 years old, so any solution that
+            assumes clean, real-time data everywhere is assuming something that does not exist.
+
+Regulatory and Governance Update
+Following the stakeholder interviews, TrustSphere Bank has released additional regulatory and
+organisational information relevant to the programme. The information below reflects the latest operating
+environment and should be considered alongside the existing case materials.
+
+      •     Supervisory Posture
+            TrustSphere remains under heightened regulatory scrutiny in its European home market and one
+            Asian jurisdiction following recent examinations. An existing remediation programme addressing
+            transaction monitoring rule coverage and aged-alert backlogs has a Q3 2027 completion deadline
+            and a committed remediation spend of USD 3.2M.
+
+      •     AI in Financial Crime
+            AI-assisted investigation, alert prioritisation, and decision support are encouraged. However, AI
+            outputs must be explainable, formally validated before deployment, and all SAR and payment-
+            blocking decisions must remain under human accountability. Fully autonomous payment or
+            account blocking is prohibited.
+
+      •     Model Risk Management
+            The bank's Model Risk Management team consists of 3 FTE, with a typical validation queue of 4–6
+            months. Models that influence customer outcomes require formal validation before deployment,
+            while rule-based prioritisation and workflow enhancements follow a lighter governance process.
+
+      •     Data Residency
+            Customer personal data is subject to regional data residency requirements. Group policy requires
+            customer data to be hosted within approved regional environments. SAP BTP is available in an
+            approved Singapore region under existing group agreements.
+
+      •     Employee Representation
+            The German Works Council must be consulted for tooling that monitors individual employee
+            performance. Customer risk analytics are not currently subject to objection. Where consultation is
+            required, the process typically takes 4–6 months.
+
+      •     Hiring Freeze
+            A group-wide hiring freeze remains in effect. Backfilling attrition within Financial Crime Operations
+            requires COO approval
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   6 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+Case Guidelines
+
+Your Task
+You are a member of SAP's Solution Advisory Team. TrustSphere Bank has approached your team to help
+address its business challenges and improve its risk management processes. You will have 7 minutes to
+present both your pitch deck (containing your business transformation recommendation) and technical
+demonstration showcasing your prototype to TrustSphere Bank’s Leadership Team, followed by a 3-minute
+Q&A session. Submit the slide deck, codebase and any other project related materials (Eg. Joule Studio
+.mtar files) to john.gao01@sap.com BEFORE 2.30PM.
+
+For Business Participants
+TrustSphere Bank is committed to driving a digital transformation using SAP’s suite of products and
+solutions. The leadership seeks proposals that can deliver tangible business value within a 12 to 18-month
+window.
+Some considerations (non-exhaustive):
+      •     Problem selection and scoping. Which problem(s) you will solve first, which you will defer, and the
+            evidence basis for that prioritisation. State which headline metrics you relied on, which you
+            discarded, and why.
+      •     Solution design. How SAP technologies (current solutions or custom builds enabled by SAP
+            technology) address your chosen problem(s). Technologies outside the scope of the clinics are
+            permitted, but SAP technologies will carry a heavier score advantage.
+      •     Justifications. Justify your choice of technologies/solutions and the potential impacts they may
+            have on larger business outcomes.
+      •     Risk framework. A clear financial crime risk framework with relevant factors, weights and rationale,
+            and how the framework interacts with your solution.
+      •     Feasibility and ROI. Data-driven analysis with established strategic frameworks to prove the
+            feasibility and ROI of the proposed solution.
+      •     Assumption. A visible list of the assumptions you made for the whole proposal.
+
+For Technical Participants
+Develop a working prototype or technical demo addressing one or more of the following focus areas:
+
+      •     AI Risk Intelligence Assistant (Joule-based): an agent that can explain why a transaction was
+            flagged, summarise risk drivers, assemble case files from multiple sources, generate risk reports,
+            and assist compliance officers in decision-making.
+      •     AI-based Risk Scoring / Triage Engine: a system that classifies companies, transactions or alerts
+            into risk or priority tiers based on structured financial or simulated data.
+      •     Transaction Anomaly Detection Model: a model identifying unusual transaction behaviours (e.g.,
+            abnormal size, frequency, geography, counterparties).
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   7 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+      •     Any other solution relevant to the business case or your business proposal.
+Requirements and considerations:
+
+      •     Requirement: your prototype must be related to your business proposal (e.g., a partial
+            implementation of the proposed solution). Failure to do so will result in the lowest scoring tier for
+            the “Relevance to Business Case” component.
+
+      •     Requirement: integrate at least one relevant SAP technology (e.g., SAP BTP, SAP Analytics Cloud,
+            SAP Datasphere, Joule) within your prototype. Failure to do so will result in a heavy score penalty.
+
+      •     Requirement: If a non-SAP software solution is used, it must be open-source or of a free tier.
+            Failure to do so will result in a heavy score penalty.
+
+      •     Encouraged: explain how your solution scales within a financial institution’s operational
+            environment, and how it would replicate beyond the initial scope you chose.
+
+
+
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   8 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+Grading Criteria
+Your presentation will be judged as a whole, including both the business and technical aspects. The table
+below shows the grading criteria for both aspects:
+
+Business Aspect
+  Business Aspect                               Description                                                        Guidelines
+
+  Problem Framing (15%)                         Ability to clearly articulate and explain                          Demonstrates deep
+                                                the problem, diagnose root causes,                                 understanding of current
+                                                and identify stakeholder pain points.                              management challenges. Ability
+                                                                                                                   to conduct thorough analysis on
+                                                                                                                   affected stakeholders.
+
+  Financial Risk                                Quality reasoning of factors and                                   Proposes a clear framework with
+  Framework (10%)                               weights assigned within the proposed                               relevant factors. Justifies choices
+                                                framework.                                                         using data, research or reasoning.
+
+  Impact on Outcome                             Clear KPIs, measurable goals and                                   Defines meaningful KPIs.
+  (10%)                                         explanation of overall business impact.                            Quantifies expected results and
+                                                                                                                   explains overall business impact.
+
+  Strategic &                                   Consideration of broader operational                               Demonstrates awareness of
+  Implementation                                factors that affect long-term success of                           implementation challenges.
+  Considerations (5%)                           the solution.                                                      Proposes reasonable mitigation
+                                                                                                                   strategies.
+
+  Business Presentation                         Ability to communicate and defend the                              Presents a clear, logical, and
+  and Q&A (10%)                                 proposed business recommendation                                   compelling narrative.
+                                                effectively.                                                       Demonstrates confidence and
+                                                                                                                   professionalism. Responds to
+                                                                                                                   questions with sound reasoning
+                                                                                                                   and justifications.
+
+
+
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                   9 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+Technical Aspect
+  Technical Aspect                              Description                                                        Guidelines
+
+  UI/UX (5%)                                    Intuitive, clear, and stakeholder-                                 Interface is intuitive and easy to
+                                                friendly user interface.                                           navigate. Clear presentation of
+                                                                                                                   final risk score and factors.
+                                                                                                                   Supports practical stakeholder
+                                                                                                                   use.
+
+  Integration of SAP                            SAP products are integrated into the                               SAP products are clearly identified
+  Products (20%)                                solution, and justification of product                             and justified. Integration
+                                                selection is provided.                                             demonstrates logical alignment
+                                                                                                                   with business strategy.
+
+  System Design & Logic                         Business strategy is modelled and                                  Business problem clearly defined
+  (15%)                                         executed well, including model                                     and logically modelled. Chosen
+                                                selection rationale.                                               approach well justified. Data flow
+                                                                                                                   and scoring logic are coherent.
+
+  Prototype Capabilities &                      Prototype functions well and outputs                               Core features function reliably.
+  Performance (10%)                             are of high quality.                                               Outputs are demonstrable and
+                                                                                                                   reflect realistic use-case
+                                                                                                                   execution.
+
+
+
+
+                                                                                                                                                            PUBLIC
+
+                                                                                                                                                                 10 / 10
+© 2026 SAP SE or an SAP affiliate company. All rights reserved. See Legal Notice on www.sap.com/legal-notice for use terms, disclaimers, disclosures, or restrictions
+related to this material.
+

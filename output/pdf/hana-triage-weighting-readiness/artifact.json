@@ -1,0 +1,346 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "HANA Triage Weighting Readiness",
+    "description": "Assessment of whether the current SAP HANA Cloud alert data can support defensible triage weights and a four-hour false-positive review target.",
+    "generatedAt": "2026-07-30T15:50:40Z",
+    "sources": [
+      {
+        "id": "resolved-alerts",
+        "label": "SAP HANA Cloud resolved alerts and transaction risk scores",
+        "query": {
+          "engine": "SAP HANA Cloud",
+          "language": "SQL",
+          "executed_at": "2026-07-30T15:50:40Z",
+          "description": "Resolved alert labels joined to existing transaction-level risk components for discrimination testing.",
+          "sql": "SELECT CASE WHEN A.RESOLUTION_CODE = 'TRUE_POSITIVE' THEN 1 ELSE 0 END AS IS_TRUE_POSITIVE, S.OVERALL_RISK_SCORE, S.AMOUNT_RISK_SCORE, S.FREQUENCY_RISK_SCORE, S.GEOGRAPHY_RISK_SCORE, S.COUNTERPARTY_RISK_SCORE, S.PATTERN_RISK_SCORE, S.VELOCITY_RISK_SCORE FROM \"TEAM_02_USER\".\"RISK_ALERTS\" A JOIN \"TEAM_02_USER\".\"TRANSACTION_RISK_SCORES\" S ON A.TRANSACTION_ID = S.TRANSACTION_ID WHERE A.RESOLUTION_CODE IS NOT NULL",
+          "tables_used": [
+            "TEAM_02_USER.RISK_ALERTS",
+            "TEAM_02_USER.TRANSACTION_RISK_SCORES"
+          ],
+          "filters": [
+            "Resolved alerts only: RESOLUTION_CODE IS NOT NULL"
+          ],
+          "metric_definitions": [
+            "AUC is the rank-based area under the ROC curve for each numeric component against TRUE_POSITIVE versus FALSE_POSITIVE labels.",
+            "Best-direction AUC is max(AUC, 1-AUC); 0.5 is chance discrimination and 1.0 is perfect discrimination."
+          ]
+        }
+      },
+      {
+        "id": "alert-types",
+        "label": "SAP HANA Cloud resolved alert typologies",
+        "query": {
+          "engine": "SAP HANA Cloud",
+          "language": "SQL",
+          "executed_at": "2026-07-30T15:50:40Z",
+          "description": "Resolved alert volumes and true-positive rates by alert type.",
+          "sql": "SELECT ALERT_TYPE, COUNT(*) AS N, SUM(CASE WHEN RESOLUTION_CODE = 'TRUE_POSITIVE' THEN 1 ELSE 0 END) AS TRUE_POSITIVES, 100.0 * SUM(CASE WHEN RESOLUTION_CODE = 'TRUE_POSITIVE' THEN 1 ELSE 0 END) / COUNT(*) AS TRUE_POSITIVE_RATE_PCT FROM \"TEAM_02_USER\".\"RISK_ALERTS\" WHERE RESOLUTION_CODE IS NOT NULL GROUP BY ALERT_TYPE",
+          "tables_used": [
+            "TEAM_02_USER.RISK_ALERTS"
+          ],
+          "filters": [
+            "Resolved alerts only: RESOLUTION_CODE IS NOT NULL"
+          ],
+          "metric_definitions": [
+            "True-positive rate is resolved TRUE_POSITIVE alerts divided by all resolved alerts in the alert type."
+          ]
+        }
+      },
+      {
+        "id": "quality-checks",
+        "label": "SAP HANA Cloud case and alert timing quality checks",
+        "query": {
+          "engine": "SAP HANA Cloud",
+          "language": "SQL",
+          "executed_at": "2026-07-30T15:50:40Z",
+          "description": "Aggregate checks of review-duration fields, case outcome consistency, and case-alert link uniqueness.",
+          "sql": "SELECT COUNT(*) AS CLOSED_CASES, AVG(SECONDS_BETWEEN(OPENED_AT, CLOSED_AT))/3600 AS AVG_HOURS, MEDIAN(SECONDS_BETWEEN(OPENED_AT, CLOSED_AT))/3600 AS MEDIAN_HOURS, MIN(SECONDS_BETWEEN(OPENED_AT, CLOSED_AT))/3600 AS MIN_HOURS, MAX(SECONDS_BETWEEN(OPENED_AT, CLOSED_AT))/3600 AS MAX_HOURS FROM \"TEAM_02_USER\".\"COMPLIANCE_CASES\" WHERE OPENED_AT IS NOT NULL AND CLOSED_AT IS NOT NULL",
+          "tables_used": [
+            "TEAM_02_USER.COMPLIANCE_CASES",
+            "TEAM_02_USER.RISK_ALERTS",
+            "TEAM_02_USER.CASE_ALERTS"
+          ],
+          "filters": [
+            "Closed cases or resolved alerts as appropriate to each check"
+          ],
+          "metric_definitions": [
+            "Elapsed case hours are wall-clock hours between OPENED_AT and CLOSED_AT; they are not analyst touch time."
+          ]
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "auc-chart",
+        "title": "Discrimination of existing numeric risk components",
+        "description": "Best-direction AUC across 3,446 resolved alerts; 0.5 represents chance-level separation.",
+        "type": "bar",
+        "dataset": "auc_by_factor",
+        "encodings": {
+          "x": {
+            "field": "component",
+            "type": "nominal"
+          },
+          "y": {
+            "field": "best_direction_auc",
+            "type": "quantitative"
+          }
+        },
+        "options": {
+          "orientation": "horizontal",
+          "grouping": "single"
+        },
+        "sourceId": "resolved-alerts"
+      }
+    ],
+    "tables": [
+      {
+        "id": "typology-table",
+        "title": "Resolved-alert performance by alert type",
+        "description": "True-positive rates across 3,446 resolved alerts.",
+        "dataset": "type_performance",
+        "columns": [
+          {
+            "field": "alert_type",
+            "label": "Alert type",
+            "type": "text"
+          },
+          {
+            "field": "resolved_alerts",
+            "label": "Resolved alerts",
+            "type": "number"
+          },
+          {
+            "field": "true_positives",
+            "label": "True positives",
+            "type": "number"
+          },
+          {
+            "field": "true_positive_rate",
+            "label": "True-positive rate",
+            "type": "percent"
+          }
+        ],
+        "defaultSort": {
+          "field": "true_positive_rate",
+          "direction": "desc"
+        },
+        "sourceId": "alert-types"
+      },
+      {
+        "id": "quality-table",
+        "title": "Data limitations affecting weight calibration",
+        "description": "Checks that materially affect the decision.",
+        "dataset": "quality_findings",
+        "columns": [
+          {
+            "field": "severity",
+            "label": "Severity",
+            "type": "text"
+          },
+          {
+            "field": "finding",
+            "label": "Finding",
+            "type": "text"
+          },
+          {
+            "field": "evidence",
+            "label": "Evidence",
+            "type": "text"
+          },
+          {
+            "field": "decision_impact",
+            "label": "Decision impact",
+            "type": "text"
+          },
+          {
+            "field": "severity_rank",
+            "label": "Severity rank",
+            "type": "number"
+          }
+        ],
+        "defaultSort": {
+          "field": "severity_rank",
+          "direction": "desc"
+        },
+        "sourceId": "quality-checks"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# HANA Triage Weighting Readiness"
+      },
+      {
+        "id": "executive-summary",
+        "type": "markdown",
+        "body": "## Executive Summary\n\n- **The connection works and the database contains enough resolved alerts to test factor separation.** The assessment used 3,446 resolved alerts: 965 true positives and 2,481 false positives.\n- **The existing numeric risk components cannot support defensible new weights.** Their best-direction AUC values range from 0.501 to 0.514, effectively chance-level discrimination.\n- **The current timing fields cannot establish a reduction from two days to under four hours.** Every closed case has exactly 720 elapsed hours, while alert durations include negative values and do not measure active analyst touch time.\n- **Proceed with a two-part design:** obtain valid workflow timestamps or touch-time data, then calibrate an interpretable triage policy subject to a high-risk recall guardrail."
+      },
+      {
+        "id": "factor-finding",
+        "type": "markdown",
+        "body": "## Existing numeric scores do not separate true and false positives\n\nA useful weighting factor should rank materially risky alerts above false positives on unseen cases. Here, all seven numeric components sit almost exactly on the 0.5 chance line. Recombining these same components with different weights is therefore unlikely to create a reliable triage score without stronger underlying features.",
+        "sourceId": "resolved-alerts"
+      },
+      {
+        "id": "factor-chart-block",
+        "type": "chart",
+        "chartId": "auc-chart"
+      },
+      {
+        "id": "typology-finding",
+        "type": "markdown",
+        "body": "## Alert typology offers only modest separation\n\nTrue-positive rates range from 25.6% for threshold breaches to 30.3% for counterparty-risk alerts, compared with an overall resolved-alert rate of 28.0%. Typology may remain an explainable expert factor, but the observed spread is too small to justify the proposed 40% weight by itself.",
+        "sourceId": "alert-types"
+      },
+      {
+        "id": "typology-table-block",
+        "type": "table",
+        "tableId": "typology-table"
+      },
+      {
+        "id": "time-finding",
+        "type": "markdown",
+        "body": "## Review-time evidence is not fit for the four-hour claim\n\nThe timing fields describe elapsed timestamps rather than active analyst effort, and their distributions are internally implausible. Weight calibration can still target true-positive prioritisation, but it cannot currently quantify analyst-hours saved or demonstrate an under-four-hour false-positive workflow.",
+        "sourceId": "quality-checks"
+      },
+      {
+        "id": "quality-table-block",
+        "type": "table",
+        "tableId": "quality-table"
+      },
+      {
+        "id": "next-steps",
+        "type": "markdown",
+        "body": "## Recommended next steps\n\n1. Capture or provide alert assignment, first-open, investigation-start, decision, close, and active-touch timestamps.\n2. Define a material-positive label separately from workflow outcomes: SAR filed, account closed, or compliance-confirmed true positive.\n3. Train and cross-validate an interpretable score using only information available when the alert was created.\n4. Select tier thresholds by maximising false-positive analyst-hours saved subject to an agreed material-positive recall floor.\n5. Pilot the expedited workflow with human approval and measure actual touch time before claiming the four-hour outcome."
+      },
+      {
+        "id": "further-questions",
+        "type": "markdown",
+        "body": "## Further questions\n\n- Is “two days” measured as business elapsed time, calendar elapsed time, or active analyst touch time?\n- What minimum recall is required for SAR and account-closure cases: 95%, 98%, or another threshold?\n- Is there a separate source containing analyst activity events or workflow audit timestamps?"
+      },
+      {
+        "id": "caveats",
+        "type": "markdown",
+        "body": "## Caveats and assumptions\n\nThe database appears to contain synthetic or generated records and does not reproduce the case brief’s 90–95% false-positive baseline: resolved alerts are 72.0% false positives. AUC values test discrimination, not causal operational impact. No customer-identifying records were included in this report."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "status": "ready",
+    "generatedAt": "2026-07-30T15:50:40Z",
+    "datasets": {
+      "auc_by_factor": [
+        {
+          "component": "Velocity",
+          "auc": 0.486,
+          "best_direction_auc": 0.514,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Amount",
+          "auc": 0.51,
+          "best_direction_auc": 0.51,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Frequency",
+          "auc": 0.493,
+          "best_direction_auc": 0.507,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Counterparty",
+          "auc": 0.493,
+          "best_direction_auc": 0.507,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Overall",
+          "auc": 0.503,
+          "best_direction_auc": 0.503,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Geography",
+          "auc": 0.501,
+          "best_direction_auc": 0.501,
+          "resolved_alerts": 3446
+        },
+        {
+          "component": "Pattern",
+          "auc": 0.501,
+          "best_direction_auc": 0.501,
+          "resolved_alerts": 3446
+        }
+      ],
+      "type_performance": [
+        {
+          "alert_type": "COUNTERPARTY_RISK",
+          "resolved_alerts": 670,
+          "true_positives": 203,
+          "true_positive_rate": 0.303
+        },
+        {
+          "alert_type": "VELOCITY_ANOMALY",
+          "resolved_alerts": 731,
+          "true_positives": 207,
+          "true_positive_rate": 0.283
+        },
+        {
+          "alert_type": "SUSPICIOUS_PATTERN",
+          "resolved_alerts": 691,
+          "true_positives": 194,
+          "true_positive_rate": 0.281
+        },
+        {
+          "alert_type": "HIGH_RISK_GEOGRAPHY",
+          "resolved_alerts": 677,
+          "true_positives": 188,
+          "true_positive_rate": 0.278
+        },
+        {
+          "alert_type": "THRESHOLD_BREACH",
+          "resolved_alerts": 677,
+          "true_positives": 173,
+          "true_positive_rate": 0.256
+        }
+      ],
+      "quality_findings": [
+        {
+          "severity": "Critical",
+          "severity_rank": 3,
+          "finding": "Closed-case durations are constant",
+          "evidence": "All 344 closed cases have exactly 720 elapsed hours.",
+          "decision_impact": "Cannot estimate the baseline review-time distribution or four-hour improvement."
+        },
+        {
+          "severity": "High",
+          "severity_rank": 2,
+          "finding": "Alert timestamps are inconsistent",
+          "evidence": "25 resolved alerts have resolution times before creation; median elapsed time is about 10,498 hours.",
+          "decision_impact": "Alert elapsed time is unsuitable as a review-effort outcome."
+        },
+        {
+          "severity": "High",
+          "severity_rank": 2,
+          "finding": "Case labels conflict",
+          "evidence": "SAR_FILED is true for 33 cleared cases and false for 54 cases whose outcome is SAR_FILED.",
+          "decision_impact": "A material-positive label requires reconciliation before supervised calibration."
+        },
+        {
+          "severity": "Medium",
+          "severity_rank": 1,
+          "finding": "Case-alert links are duplicated",
+          "evidence": "580 links cover 538 distinct alerts; 42 links repeat an alert across cases.",
+          "decision_impact": "Naive joins can duplicate observations and bias rates."
+        }
+      ]
+    }
+  }
+}

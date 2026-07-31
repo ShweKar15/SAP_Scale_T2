@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <body>
+    <script>
+      document.body.textContent = JSON.stringify({
+        width: innerWidth,
+        height: innerHeight,
+        prefersDark: matchMedia("(prefers-color-scheme: dark)").matches,
+        reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
+      });
+    </script>
+  </body>
+</html>

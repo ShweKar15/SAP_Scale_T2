@@ -1,0 +1,4 @@
+fastapi==0.141.1
+hdbcli==2.29.25
+sap-ai-sdk-gen==7.2.0
+uvicorn==0.52.0

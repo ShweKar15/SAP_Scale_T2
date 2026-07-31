@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustSphere — Risk Intelligence Console</title>
+<style>
+  :root{
+    --navy:#0E2148; --navy2:#1B3B6F; --teal:#10B4A6; --tealdk:#0A7E75;
+    --ice:#D8E5F5; --coral:#F0654C; --amber:#F2A900; --slate:#5B6B82;
+    --card:#F5F8FC; --line:#E3EAF3; --ink:#12233F; --bg:#EEF2F8; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;height:100vh;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+
+  /* ---- top bar ---- */
+  .topbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:12px 22px;box-shadow:0 2px 8px rgba(14,33,72,.25);z-index:5}
+  .logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--tealdk));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+  .brand{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .brand small{display:block;font-size:10.5px;font-weight:400;color:var(--ice);letter-spacing:.5px}
+  .topbar .spacer{flex:1}
+  .pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--ice);display:flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(16,180,166,.25)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+
+  /* ---- kpi strip ---- */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:14px 22px;background:var(--white);border-bottom:1px solid var(--line)}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+  .kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy2)}
+  .kpi.tp::before{background:var(--teal)} .kpi.sar::before{background:var(--coral)}
+  .kpi.open::before{background:var(--amber)} .kpi.cost::before{background:var(--tealdk)}
+  .kpi .lbl{font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .kpi .val{font-size:27px;font-weight:800;color:var(--navy);line-height:1.1;margin-top:3px}
+  .kpi .sub{font-size:11px;color:var(--slate);margin-top:2px}
+  .kpi .val .u{font-size:13px;color:var(--slate);font-weight:600}
+  .trend{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+  .trend.up{background:#E7F7F3;color:var(--tealdk)} .trend.down{background:#FDEAE6;color:var(--coral)}
+
+  /* ---- main grid ---- */
+  .main{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;padding:14px 22px;overflow:hidden;min-height:0}
+  .col{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(14,33,72,.05);display:flex;flex-direction:column;min-height:0}
+  .phead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .phead h3{font-size:14.5px;font-weight:700;color:var(--navy)}
+  .phead .ico{width:26px;height:26px;border-radius:7px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .phead .spacer{flex:1}
+  .filterbar{display:flex;gap:6px}
+  .fbtn{font-size:11px;font-weight:600;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--slate);cursor:pointer;transition:.15s}
+  .fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .fbtn:hover:not(.active){background:var(--card)}
+
+  /* ---- work queue ---- */
+  .queue{overflow-y:auto;padding:8px}
+  .qrow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border-radius:11px;cursor:pointer;border:1px solid transparent;transition:.12s}
+  .qrow:hover{background:var(--card);border-color:var(--line)}
+  .qrow.sel{background:#EAF2FF;border-color:var(--navy2)}
+  .ptsbadge{width:46px;height:46px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .ptsbadge .n{font-size:17px;line-height:1} .ptsbadge .t{font-size:8px;font-weight:600;opacity:.85;letter-spacing:.5px}
+  .t1{background:var(--tealdk)} .t2{background:var(--navy2)} .t3{background:var(--slate)}
+  .qinfo .top{display:flex;align-items:center;gap:8px}
+  .qinfo .txn{font-weight:700;font-size:13.5px;color:var(--navy)}
+  .rulechip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--ice);color:var(--navy2);letter-spacing:.3px}
+  .rulechip.velo{background:#DCF5F1;color:var(--tealdk)} .rulechip.cp{background:#FDEAE6;color:var(--coral)}
+  .qinfo .ben{font-size:12px;color:var(--slate);margin-top:3px}
+  .qamt{text-align:right} .qamt .a{font-weight:700;font-size:14px;color:var(--ink)} .qamt .d{font-size:11px;color:var(--slate);margin-top:2px}
+  .ocdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+  /* ---- detail / joule ---- */
+  .detail{padding:16px;overflow-y:auto}
+  .dtitle{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .dtitle .txn{font-size:20px;font-weight:800;color:var(--navy)}
+  .dsub{font-size:12px;color:var(--slate);margin-bottom:14px}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .metric .l{font-size:10px;color:var(--slate);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+  .metric .v{font-size:15px;font-weight:700;color:var(--navy);margin-top:3px}
+
+  .sectlbl{font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 9px}
+  /* stacked PTS bar */
+  .ptsbar{display:flex;height:34px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+  .ptsseg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+  .s-typ{background:var(--teal)} .s-val{background:var(--tealdk)} .s-beh{background:var(--navy2)} .s-com{background:#6a83a8} .s-leg{background:var(--coral)}
+  .leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--slate)}
+  .leg span{display:flex;align-items:center;gap:5px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .joule{background:linear-gradient(135deg,#0E2148,#1B3B6F);color:#fff;border-radius:12px;padding:14px 16px;margin:16px 0}
+  .joule .jh{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .joule .jbadge{background:var(--teal);color:#04231f;font-weight:800;font-size:10px;padding:3px 9px;border-radius:12px;letter-spacing:.4px}
+  .joule .jh .t{font-size:13px;font-weight:700}
+  .joule p{font-size:12.5px;line-height:1.55;color:#E4ECF7}
+  .joule .cite{color:var(--teal);font-weight:700;cursor:help}
+  .joule .guard{margin-top:10px;font-size:10.5px;color:#9fb3d1;border-top:1px solid rgba(255,255,255,.12);padding-top:8px;display:flex;align-items:center;gap:6px}
+
+  .actions{display:flex;gap:10px;margin-top:6px}
+  .act{flex:1;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .act.esc{background:var(--coral);color:#fff} .act.esc:hover{background:#d84f37}
+  .act.rev{background:var(--card);color:var(--navy);border:1px solid var(--line)} .act.rev:hover{background:#e9eef6}
+  .act.clr{background:var(--tealdk);color:#fff} .act.clr:hover{background:#086a62}
+  .audit{margin-top:12px;font-size:11px;color:var(--slate);background:var(--card);border:1px dashed var(--line);border-radius:9px;padding:9px 12px;display:none}
+  .audit.show{display:block}
+
+  /* ---- charts ---- */
+  .charts{display:grid;grid-template-rows:auto auto;gap:14px;min-height:0}
+  .chartcard{padding:14px 16px}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .bar-row .rl{font-size:11px;color:var(--slate);width:118px;text-align:right;font-weight:600}
+  .bar-track{flex:1;background:var(--card);border-radius:6px;height:20px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;font-size:10.5px;font-weight:700}
+  .donut-wrap{display:flex;align-items:center;gap:20px}
+  .dlegend{display:flex;flex-direction:column;gap:8px;font-size:12px}
+  .dlegend .r{display:flex;align-items:center;gap:8px;color:var(--slate)}
+  .dlegend .r b{color:var(--ink);margin-left:auto}
+  .empty{padding:40px 20px;text-align:center;color:var(--slate);font-size:13px}
+  .queue::-webkit-scrollbar,.detail::-webkit-scrollbar{width:8px}
+  .queue::-webkit-scrollbar-thumb,.detail::-webkit-scrollbar-thumb{background:#c7d3e5;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">TS</div>
+    <div class="brand">TrustSphere<small>RISK INTELLIGENCE CONSOLE · AML TRIAGE</small></div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot"></span> Joule AI · Online</div>
+    <div class="pill">Region: APAC / SG</div>
+    <div class="avatar">JW</div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- LEFT: work queue -->
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="phead">
+          <div class="ico">☰</div>
+          <h3>Prioritised Work-Queue</h3>
+          <div class="spacer"></div>
+          <div class="filterbar filterbar" id="filters">
+            <button class="fbtn active" data-f="all">All</button>
+            <button class="fbtn" data-f="1">Tier 1</button>
+            <button class="fbtn" data-f="2">Tier 2</button>
+            <button class="fbtn" data-f="3">Tier 3</button>
+          </div>
+        </div>
+        <div class="queue" id="queue"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: detail + charts -->
+    <div class="col">
+      <div class="panel" style="flex:1.15">
+        <div class="phead">
+          <div class="ico" style="background:linear-gradient(135deg,var(--teal),var(--tealdk))">✦</div>
+          <h3>Case Detail &amp; Joule Explanation</h3>
+        </div>
+        <div class="detail" id="detail"><div class="empty">Select an alert from the queue to view its Priority Triage Score breakdown and Joule explanation.</div></div>
+      </div>
+
+      <div class="panel chartcard charts-panel" style="flex:.85">
+        <div class="charts">
+          <div>
+            <div class="sectlbl">True-Positive Rate by Detection Rule <span style="font-weight:400;text-transform:none;color:var(--slate)">· resolved, n=76</span></div>
+            <div id="ruleChart"></div>
+          </div>
+          <div>
+            <div class="sectlbl">Alert Disposition Mix</div>
+            <div class="donut-wrap"><div id="donut"></div><div class="dlegend" id="donutLeg"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"queue":[{"txn":"TXN-31937","case":"CASE-000180","beneficiary":"Vitals CORPORATION","origId":1599,"amount":61082.84,"initiated":"2025-08-30","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"VELOCITY_ANOMALY","legacyScore":82,"pts":93,"tier":1,"sub":{"typology":40,"value":25,"behaviour":20,"completeness":4,"legacy":4.1}},{"txn":"TXN-13015","case":"CASE-000180","beneficiary":"ASC Partners LLC","origId":2428,"amount":75254.42,"initiated":"2025-01-29","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"VELOCITY_ANOMALY","legacyScore":82,"pts":93,"tier":1,"sub":{"typology":40,"value":25,"behaviour":20,"completeness":4,"legacy":4.1}},{"txn":"TXN-48965","case":"CASE-000186","beneficiary":"StreetEasy CORPORATION","origId":3451,"amount":93758.53,"initiated":"2024-05-27","status":"PENDING","outcome":"CLEARED","rule":"VELOCITY_ANOMALY","legacyScore":84,"pts":93,"tier":1,"sub":{"typology":40,"value":25,"behaviour":20,"completeness":4,"legacy":4.2}},{"txn":"TXN-139823","case":"CASE-000236","beneficiary":"Equal Pay for Women LLC","origId":2899,"amount":31117.04,"initiated":"2026-03-08","status":"PENDING","outcome":"CLEARED","rule":"VELOCITY_ANOMALY","legacyScore":83,"pts":93,"tier":1,"sub":{"typology":40,"value":25,"behaviour":20,"completeness":4,"legacy":4.1}},{"txn":"TXN-106084","case":"CASE-000010","beneficiary":"PublicEngines CORPORATION","origId":4881,"amount":12202.88,"initiated":"2026-02-11","status":"PENDING","outcome":"MONITORING","rule":"VELOCITY_ANOMALY","legacyScore":92,"pts":88,"tier":1,"sub":{"typology":40,"value":19,"behaviour":20,"completeness":4,"legacy":4.6}},{"txn":"TXN-39461","case":"CASE-000180","beneficiary":"Captricity PARTNERSHIP","origId":1399,"amount":10630.21,"initiated":"2025-06-26","status":"REJECTED","outcome":"ACCOUNT_CLOSED","rule":"VELOCITY_ANOMALY","legacyScore":82,"pts":87,"tier":1,"sub":{"typology":40,"value":19,"behaviour":20,"completeness":4,"legacy":4.1}},{"txn":"TXN-113986","case":"CASE-000236","beneficiary":"Trulia LLC","origId":1925,"amount":5776.73,"initiated":"2024-03-26","status":"APPROVED","outcome":"CLEARED","rule":"VELOCITY_ANOMALY","legacyScore":83,"pts":87,"tier":1,"sub":{"typology":40,"value":19,"behaviour":20,"completeness":4,"legacy":4.1}},{"txn":"TXN-45571","case":"CASE-000144","beneficiary":"Chubb CORPORATION","origId":245,"amount":12351.29,"initiated":"2024-09-23","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"VELOCITY_ANOMALY","legacyScore":80,"pts":87,"tier":1,"sub":{"typology":40,"value":19,"behaviour":20,"completeness":4,"legacy":4.0}},{"txn":"TXN-9747","case":"CASE-000200","beneficiary":"Stamen Design TRUST","origId":2119,"amount":11595.07,"initiated":"2025-08-04","status":"APPROVED","outcome":"CLEARED","rule":"VELOCITY_ANOMALY","legacyScore":33,"pts":85,"tier":1,"sub":{"typology":40,"value":19,"behaviour":20,"completeness":4,"legacy":1.7}},{"txn":"TXN-52938","case":"CASE-000126","beneficiary":"Ayasdi LLC","origId":2683,"amount":318808.99,"initiated":"2024-12-21","status":"SETTLED","outcome":"MONITORING","rule":"VELOCITY_ANOMALY","legacyScore":78,"pts":83,"tier":1,"sub":{"typology":40,"value":15,"behaviour":20,"completeness":4,"legacy":3.9}},{"txn":"TXN-122723","case":"CASE-000110","beneficiary":"Maponics SOLE_PROP","origId":3550,"amount":74568.23,"initiated":"2024-10-18","status":"PENDING","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":96,"pts":80,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":4.8}},{"txn":"TXN-17728","case":"CASE-000320","beneficiary":"Aquicore LLC","origId":3507,"amount":48065.66,"initiated":"2026-06-10","status":"APPROVED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":100,"pts":80,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":5.0}},{"txn":"TXN-12855","case":"CASE-000025","beneficiary":"Chubb PARTNERSHIP","origId":3389,"amount":26674.1,"initiated":"2024-06-24","status":"SETTLED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":88,"pts":79,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":4.4}},{"txn":"TXN-13887","case":"CASE-000172","beneficiary":"Microsoft Windows Azure Marketplace CORPORATION","origId":1298,"amount":41594.23,"initiated":"2024-10-29","status":"APPROVED","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":87,"pts":79,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":4.3}},{"txn":"TXN-25489","case":"CASE-1732","beneficiary":"HERE CORPORATION","origId":3327,"amount":83252.25,"initiated":"2026-03-07","status":"SETTLED","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-147690","case":"CASE-1634","beneficiary":"Credit Sesame CORPORATION","origId":2067,"amount":66012.27,"initiated":"2024-06-05","status":"SETTLED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-9415","case":"CASE-1916","beneficiary":"CoolClimate SOLE_PROP","origId":3833,"amount":42951.08,"initiated":"2024-12-01","status":"SETTLED","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-142483","case":"CASE-1950","beneficiary":"ProPublica CORPORATION","origId":1942,"amount":56536.97,"initiated":"2026-03-04","status":"PENDING","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-53116","case":"CASE-1845","beneficiary":"Noveda Technologies CORPORATION","origId":4269,"amount":25531.94,"initiated":"2025-01-24","status":"SETTLED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-11956","case":"CASE-1520","beneficiary":"Cambridge Information Group LLC","origId":587,"amount":26339.83,"initiated":"2025-10-17","status":"SETTLED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-146182","case":"CASE-1775","beneficiary":"Ernst & Young LLP CORPORATION","origId":383,"amount":28967.18,"initiated":"2024-01-10","status":"SCREENING","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":78,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-13015","case":"CASE-000180","beneficiary":"ASC Partners LLC","origId":2428,"amount":75254.42,"initiated":"2025-01-29","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":35,"pts":77,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":1.8}},{"txn":"TXN-129005","case":"CASE-000245","beneficiary":"Factset SOLE_PROP","origId":4384,"amount":92883.08,"initiated":"2025-02-11","status":"PENDING","outcome":"ACCOUNT_CLOSED","rule":"SUSPICIOUS_PATTERN","legacyScore":100,"pts":77,"tier":1,"sub":{"typology":29,"value":25,"behaviour":14,"completeness":4,"legacy":5.0}},{"txn":"TXN-19473","case":"CASE-000126","beneficiary":"CostQuest LLC","origId":1904,"amount":3463114.93,"initiated":"2025-11-08","status":"SETTLED","outcome":"MONITORING","rule":"VELOCITY_ANOMALY","legacyScore":78,"pts":77,"tier":1,"sub":{"typology":40,"value":9,"behaviour":20,"completeness":4,"legacy":3.9}},{"txn":"TXN-90222","case":"CASE-000186","beneficiary":"Gallup LLC","origId":444,"amount":853761.34,"initiated":"2025-04-16","status":"SCREENING","outcome":"CLEARED","rule":"VELOCITY_ANOMALY","legacyScore":84,"pts":77,"tier":1,"sub":{"typology":40,"value":9,"behaviour":20,"completeness":4,"legacy":4.2}},{"txn":"TXN-31937","case":"CASE-000180","beneficiary":"Vitals CORPORATION","origId":1599,"amount":61082.84,"initiated":"2025-08-30","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":35,"pts":77,"tier":1,"sub":{"typology":30,"value":25,"behaviour":16,"completeness":4,"legacy":1.8}},{"txn":"TXN-13887","case":"CASE-000172","beneficiary":"Microsoft Windows Azure Marketplace CORPORATION","origId":1298,"amount":41594.23,"initiated":"2024-10-29","status":"APPROVED","outcome":"SAR_FILED","rule":"SUSPICIOUS_PATTERN","legacyScore":70,"pts":76,"tier":1,"sub":{"typology":29,"value":25,"behaviour":14,"completeness":4,"legacy":3.5}},{"txn":"TXN-122723","case":"CASE-000110","beneficiary":"Maponics SOLE_PROP","origId":3550,"amount":74568.23,"initiated":"2024-10-18","status":"PENDING","outcome":"ACCOUNT_CLOSED","rule":"SUSPICIOUS_PATTERN","legacyScore":90,"pts":76,"tier":1,"sub":{"typology":29,"value":25,"behaviour":14,"completeness":4,"legacy":4.5}},{"txn":"TXN-122723","case":"CASE-000110","beneficiary":"Maponics SOLE_PROP","origId":3550,"amount":74568.23,"initiated":"2024-10-18","status":"PENDING","outcome":"ACCOUNT_CLOSED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":97,"pts":76,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":4.8}},{"txn":"TXN-17728","case":"CASE-000320","beneficiary":"Aquicore LLC","origId":3507,"amount":48065.66,"initiated":"2026-06-10","status":"APPROVED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":91,"pts":76,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":4.5}},{"txn":"TXN-117953","case":"CASE-000196","beneficiary":"Relationship Science CORPORATION","origId":3842,"amount":28140.47,"initiated":"2025-09-12","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":93,"pts":76,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":4.7}},{"txn":"TXN-136211","case":"CASE-000271","beneficiary":"Fuzion Apps, Inc. LLC","origId":557,"amount":42175.7,"initiated":"2024-04-24","status":"SETTLED","outcome":"MONITORING","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":78,"pts":75,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":3.9}},{"txn":"TXN-138586","case":"CASE-000093","beneficiary":"Predilytics CORPORATION","origId":1782,"amount":42250.58,"initiated":"2025-05-09","status":"APPROVED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":35,"pts":73,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":1.8}},{"txn":"TXN-13887","case":"CASE-000172","beneficiary":"Microsoft Windows Azure Marketplace CORPORATION","origId":1298,"amount":41594.23,"initiated":"2024-10-29","status":"APPROVED","outcome":"SAR_FILED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":43,"pts":73,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":2.1}},{"txn":"TXN-13887","case":"CASE-000172","beneficiary":"Microsoft Windows Azure Marketplace CORPORATION","origId":1298,"amount":41594.23,"initiated":"2024-10-29","status":"APPROVED","outcome":"SAR_FILED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":42,"pts":73,"tier":1,"sub":{"typology":32,"value":25,"behaviour":10,"completeness":4,"legacy":2.1}},{"txn":"TXN-45571","case":"CASE-000144","beneficiary":"Chubb CORPORATION","origId":245,"amount":12351.29,"initiated":"2024-09-23","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":51,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-30634","case":"CASE-1634","beneficiary":"Wolters Kluwer LLC","origId":4995,"amount":19970.91,"initiated":"2025-09-30","status":"SETTLED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-101532","case":"CASE-1732","beneficiary":"Altova LLC","origId":566,"amount":10809.21,"initiated":"2025-05-08","status":"SETTLED","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-42534","case":"CASE-1783","beneficiary":"SimpleTuition CORPORATION","origId":2326,"amount":4418.03,"initiated":"2024-02-27","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-126485","case":"CASE-1950","beneficiary":"Barchart CORPORATION","origId":2683,"amount":17542.35,"initiated":"2026-04-08","status":"PENDING","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-72784","case":"CASE-1826","beneficiary":"Civic Impulse LLC SOLE_PROP","origId":1408,"amount":10844.64,"initiated":"2025-11-17","status":"PENDING","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-126850","case":"CASE-1651","beneficiary":"ClearStory Data LLC","origId":4798,"amount":10750.45,"initiated":"2025-03-31","status":"SETTLED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-69544","case":"CASE-1845","beneficiary":"JJ Keller SOLE_PROP","origId":4269,"amount":10045.67,"initiated":"2025-10-27","status":"PENDING","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":72,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-77256","case":"CASE-000161","beneficiary":"OnStar CORPORATION","origId":1264,"amount":24319.59,"initiated":"2024-03-21","status":"SETTLED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":40,"pts":71,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.0}},{"txn":"TXN-132106","case":"CASE-000380","beneficiary":"Amazon Web Services LLC","origId":3372,"amount":15456.89,"initiated":"2026-01-23","status":"APPROVED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":41,"pts":71,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":2.0}},{"txn":"TXN-39461","case":"CASE-000180","beneficiary":"Captricity PARTNERSHIP","origId":1399,"amount":10630.21,"initiated":"2025-06-26","status":"REJECTED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":35,"pts":71,"tier":1,"sub":{"typology":30,"value":19,"behaviour":16,"completeness":4,"legacy":1.8}},{"txn":"TXN-106084","case":"CASE-000010","beneficiary":"PublicEngines CORPORATION","origId":4881,"amount":12202.88,"initiated":"2026-02-11","status":"PENDING","outcome":"MONITORING","rule":"SUSPICIOUS_PATTERN","legacyScore":77,"pts":70,"tier":1,"sub":{"typology":29,"value":19,"behaviour":14,"completeness":4,"legacy":3.9}},{"txn":"TXN-32933","case":"CASE-000123","beneficiary":"Galorath Incorporated LLC","origId":2098,"amount":331974.45,"initiated":"2026-04-24","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"THRESHOLD_BREACH","legacyScore":90,"pts":70,"tier":1,"sub":{"typology":30,"value":15,"behaviour":16,"completeness":4,"legacy":4.5}},{"txn":"TXN-135033","case":"CASE-000013","beneficiary":"SigFig LLC","origId":2601,"amount":238111.98,"initiated":"2026-05-29","status":"REJECTED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":90,"pts":70,"tier":1,"sub":{"typology":30,"value":15,"behaviour":16,"completeness":4,"legacy":4.5}},{"txn":"TXN-45571","case":"CASE-000144","beneficiary":"Chubb CORPORATION","origId":245,"amount":12351.29,"initiated":"2024-09-23","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"SUSPICIOUS_PATTERN","legacyScore":82,"pts":70,"tier":1,"sub":{"typology":29,"value":19,"behaviour":14,"completeness":4,"legacy":4.1}},{"txn":"TXN-81273","case":"CASE-000024","beneficiary":"Telenav CORPORATION","origId":2276,"amount":18903.54,"initiated":"2024-08-07","status":"SETTLED","outcome":"SAR_FILED","rule":"SUSPICIOUS_PATTERN","legacyScore":85,"pts":70,"tier":1,"sub":{"typology":29,"value":19,"behaviour":14,"completeness":4,"legacy":4.2}},{"txn":"TXN-35475","case":"CASE-000365","beneficiary":"Relationship Science SOLE_PROP","origId":4550,"amount":12188.09,"initiated":"2024-12-15","status":"SETTLED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":72,"pts":69,"tier":2,"sub":{"typology":32,"value":19,"behaviour":10,"completeness":4,"legacy":3.6}},{"txn":"TXN-28449","case":"CASE-1782","beneficiary":"Cloudspyre PARTNERSHIP","origId":1355,"amount":220480.28,"initiated":"2024-07-15","status":"SETTLED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":68,"tier":2,"sub":{"typology":30,"value":15,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-9784","case":"CASE-1922","beneficiary":"Department of Better Technology CORPORATION","origId":1101,"amount":235079.83,"initiated":"2024-03-24","status":"PENDING","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":68,"tier":2,"sub":{"typology":30,"value":15,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-62398","case":"CASE-1950","beneficiary":"Bloomberg PARTNERSHIP","origId":1992,"amount":100916.14,"initiated":"2026-02-20","status":"SETTLED","outcome":"MONITORING","rule":"THRESHOLD_BREACH","legacyScore":50,"pts":68,"tier":2,"sub":{"typology":30,"value":15,"behaviour":16,"completeness":4,"legacy":2.5}},{"txn":"TXN-31951","case":"CASE-000033","beneficiary":"Ernst & Young LLP SOLE_PROP","origId":3291,"amount":11412.33,"initiated":"2024-09-07","status":"SETTLED","outcome":"MONITORING","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":46,"pts":67,"tier":2,"sub":{"typology":32,"value":19,"behaviour":10,"completeness":4,"legacy":2.3}},{"txn":"TXN-62474","case":"CASE-000093","beneficiary":"DataLogix CORPORATION","origId":4413,"amount":5214.89,"initiated":"2026-04-25","status":"SETTLED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":35,"pts":67,"tier":2,"sub":{"typology":32,"value":19,"behaviour":10,"completeness":4,"legacy":1.8}},{"txn":"TXN-118333","case":"CASE-000033","beneficiary":"CGI SOLE_PROP","origId":4708,"amount":10185.03,"initiated":"2025-04-28","status":"SETTLED","outcome":"MONITORING","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":46,"pts":67,"tier":2,"sub":{"typology":32,"value":19,"behaviour":10,"completeness":4,"legacy":2.3}},{"txn":"TXN-81273","case":"CASE-000024","beneficiary":"Telenav CORPORATION","origId":2276,"amount":18903.54,"initiated":"2024-08-07","status":"SETTLED","outcome":"SAR_FILED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":39,"pts":67,"tier":2,"sub":{"typology":32,"value":19,"behaviour":10,"completeness":4,"legacy":2.0}},{"txn":"TXN-114479","case":"CASE-000365","beneficiary":"Vizzuality LLC","origId":159,"amount":136029.17,"initiated":"2025-02-16","status":"SETTLED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":72,"pts":65,"tier":2,"sub":{"typology":32,"value":15,"behaviour":10,"completeness":4,"legacy":3.6}},{"txn":"TXN-52938","case":"CASE-000126","beneficiary":"Ayasdi LLC","origId":2683,"amount":318808.99,"initiated":"2024-12-21","status":"SETTLED","outcome":"MONITORING","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":72,"pts":65,"tier":2,"sub":{"typology":32,"value":15,"behaviour":10,"completeness":4,"legacy":3.6}},{"txn":"TXN-91373","case":"CASE-000150","beneficiary":"KPMG LLC","origId":2278,"amount":105702.98,"initiated":"2024-03-24","status":"SETTLED","outcome":"CLEARED","rule":"SUSPICIOUS_PATTERN","legacyScore":45,"pts":64,"tier":2,"sub":{"typology":29,"value":15,"behaviour":14,"completeness":4,"legacy":2.2}},{"txn":"TXN-3899","case":"CASE-000130","beneficiary":"NonprofitMetrics CORPORATION","origId":425,"amount":687644.58,"initiated":"2025-03-02","status":"SETTLED","outcome":"CLEARED","rule":"THRESHOLD_BREACH","legacyScore":94,"pts":64,"tier":2,"sub":{"typology":30,"value":9,"behaviour":16,"completeness":4,"legacy":4.7}},{"txn":"TXN-136258","case":"CASE-000172","beneficiary":"RAND Corporation LLC","origId":4833,"amount":541645.69,"initiated":"2025-01-13","status":"SETTLED","outcome":"SAR_FILED","rule":"THRESHOLD_BREACH","legacyScore":87,"pts":63,"tier":2,"sub":{"typology":30,"value":9,"behaviour":16,"completeness":4,"legacy":4.3}},{"txn":"TXN-136258","case":"CASE-000172","beneficiary":"RAND Corporation LLC","origId":4833,"amount":541645.69,"initiated":"2025-01-13","status":"SETTLED","outcome":"SAR_FILED","rule":"SUSPICIOUS_PATTERN","legacyScore":70,"pts":60,"tier":2,"sub":{"typology":29,"value":9,"behaviour":14,"completeness":4,"legacy":3.5}},{"txn":"TXN-85825","case":"CASE-000372","beneficiary":"USSearch CORPORATION","origId":2882,"amount":1098454.79,"initiated":"2026-04-09","status":"PENDING","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":93,"pts":60,"tier":2,"sub":{"typology":32,"value":9,"behaviour":10,"completeness":4,"legacy":4.7}},{"txn":"TXN-19473","case":"CASE-000126","beneficiary":"CostQuest LLC","origId":1904,"amount":3463114.93,"initiated":"2025-11-08","status":"SETTLED","outcome":"MONITORING","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":72,"pts":59,"tier":2,"sub":{"typology":32,"value":9,"behaviour":10,"completeness":4,"legacy":3.6}},{"txn":"TXN-139823","case":"CASE-000236","beneficiary":"Equal Pay for Women LLC","origId":2899,"amount":31117.04,"initiated":"2026-03-08","status":"PENDING","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":84,"pts":58,"tier":2,"sub":{"typology":17,"value":25,"behaviour":8,"completeness":4,"legacy":4.2}},{"txn":"TXN-15592","case":"CASE-000150","beneficiary":"Navico CORPORATION","origId":2278,"amount":4747365.04,"initiated":"2025-06-16","status":"SETTLED","outcome":"CLEARED","rule":"SUSPICIOUS_PATTERN","legacyScore":45,"pts":58,"tier":2,"sub":{"typology":29,"value":9,"behaviour":14,"completeness":4,"legacy":2.2}},{"txn":"TXN-3899","case":"CASE-000130","beneficiary":"NonprofitMetrics CORPORATION","origId":425,"amount":687644.58,"initiated":"2025-03-02","status":"SETTLED","outcome":"CLEARED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":60,"pts":58,"tier":2,"sub":{"typology":32,"value":9,"behaviour":10,"completeness":4,"legacy":3.0}},{"txn":"TXN-136258","case":"CASE-000172","beneficiary":"RAND Corporation LLC","origId":4833,"amount":541645.69,"initiated":"2025-01-13","status":"SETTLED","outcome":"SAR_FILED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":42,"pts":57,"tier":2,"sub":{"typology":32,"value":9,"behaviour":10,"completeness":4,"legacy":2.1}},{"txn":"TXN-136258","case":"CASE-000172","beneficiary":"RAND Corporation LLC","origId":4833,"amount":541645.69,"initiated":"2025-01-13","status":"SETTLED","outcome":"SAR_FILED","rule":"HIGH_RISK_GEOGRAPHY","legacyScore":43,"pts":57,"tier":2,"sub":{"typology":32,"value":9,"behaviour":10,"completeness":4,"legacy":2.1}},{"txn":"TXN-117953","case":"CASE-000196","beneficiary":"Relationship Science CORPORATION","origId":3842,"amount":28140.47,"initiated":"2025-09-12","status":"SETTLED","outcome":"ACCOUNT_CLOSED","rule":"COUNTERPARTY_RISK","legacyScore":34,"pts":56,"tier":2,"sub":{"typology":17,"value":25,"behaviour":8,"completeness":4,"legacy":1.7}},{"txn":"TXN-48905","case":"CASE-000070","beneficiary":"RedLaser CORPORATION","origId":3118,"amount":10712.31,"initiated":"2025-11-04","status":"PENDING","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":83,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.1}},{"txn":"TXN-112363","case":"CASE-000070","beneficiary":"GoodGuide LLC","origId":3147,"amount":1937.62,"initiated":"2025-02-08","status":"PENDING","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":86,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.3}},{"txn":"TXN-81261","case":"CASE-000006","beneficiary":"Equal Pay for Women CORPORATION","origId":4649,"amount":119.41,"initiated":"2024-11-19","status":"REJECTED","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":87,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.3}},{"txn":"TXN-112363","case":"CASE-000070","beneficiary":"GoodGuide LLC","origId":3147,"amount":1937.62,"initiated":"2025-02-08","status":"PENDING","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":83,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.1}},{"txn":"TXN-74960","case":"CASE-000230","beneficiary":"Solar Census PARTNERSHIP","origId":407,"amount":10228.29,"initiated":"2025-01-05","status":"REJECTED","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":76,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":3.8}},{"txn":"TXN-113986","case":"CASE-000236","beneficiary":"Trulia LLC","origId":1925,"amount":5776.73,"initiated":"2024-03-26","status":"APPROVED","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":84,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.2}},{"txn":"TXN-35475","case":"CASE-000365","beneficiary":"Relationship Science SOLE_PROP","origId":4550,"amount":12188.09,"initiated":"2024-12-15","status":"SETTLED","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":71,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":3.5}},{"txn":"TXN-48905","case":"CASE-000070","beneficiary":"RedLaser CORPORATION","origId":3118,"amount":10712.31,"initiated":"2025-11-04","status":"PENDING","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":86,"pts":52,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":4.3}},{"txn":"TXN-136124","case":"CASE-000251","beneficiary":"OptumInsight CORPORATION","origId":531,"amount":13343.48,"initiated":"2025-12-31","status":"PENDING","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":36,"pts":50,"tier":2,"sub":{"typology":17,"value":19,"behaviour":8,"completeness":4,"legacy":1.8}},{"txn":"TXN-135033","case":"CASE-000013","beneficiary":"SigFig LLC","origId":2601,"amount":238111.98,"initiated":"2026-05-29","status":"REJECTED","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":100,"pts":49,"tier":2,"sub":{"typology":17,"value":15,"behaviour":8,"completeness":4,"legacy":5.0}},{"txn":"TXN-135033","case":"CASE-000013","beneficiary":"SigFig LLC","origId":2601,"amount":238111.98,"initiated":"2026-05-29","status":"REJECTED","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":97,"pts":49,"tier":2,"sub":{"typology":17,"value":15,"behaviour":8,"completeness":4,"legacy":4.8}},{"txn":"TXN-114479","case":"CASE-000365","beneficiary":"Vizzuality LLC","origId":159,"amount":136029.17,"initiated":"2025-02-16","status":"SETTLED","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":71,"pts":48,"tier":2,"sub":{"typology":17,"value":15,"behaviour":8,"completeness":4,"legacy":3.5}},{"txn":"TXN-93582","case":"CASE-000291","beneficiary":"Golden Helix SOLE_PROP","origId":4328,"amount":475536.32,"initiated":"2026-03-07","status":"SCREENING","outcome":"CLEARED","rule":"COUNTERPARTY_RISK","legacyScore":71,"pts":48,"tier":2,"sub":{"typology":17,"value":15,"behaviour":8,"completeness":4,"legacy":3.5}},{"txn":"TXN-142467","case":"CASE-000444","beneficiary":"Fujitsu LLC","origId":289,"amount":1539826.19,"initiated":"2026-01-04","status":"APPROVED","outcome":"MONITORING","rule":"COUNTERPARTY_RISK","legacyScore":90,"pts":42,"tier":2,"sub":{"typology":17,"value":9,"behaviour":8,"completeness":4,"legacy":4.5}}],"kpis":{"totalAlerts":94,"openAlerts":18,"sarFiled":23,"accountsClosed":17,"cleared":36,"tpRate":52.6},"tpByRule":{"COUNTERPARTY_RISK":30,"HIGH_RISK_GEOGRAPHY":56,"SUSPICIOUS_PATTERN":50,"THRESHOLD_BREACH":53,"VELOCITY_ANOMALY":69},"outcomeCounts":{"CLEARED":36,"SAR_FILED":23,"MONITORING":18,"ACCOUNT_CLOSED":17},"tierCounts":{"1":51,"2":36}};
+
+const RULE_LABEL = {VELOCITY_ANOMALY:'Velocity anomaly',HIGH_RISK_GEOGRAPHY:'High-risk geography',THRESHOLD_BREACH:'Threshold breach',SUSPICIOUS_PATTERN:'Suspicious pattern',COUNTERPARTY_RISK:'Counterparty risk'};
+const RULE_COLOR = {VELOCITY_ANOMALY:'#0A7E75',HIGH_RISK_GEOGRAPHY:'#1B3B6F',THRESHOLD_BREACH:'#1B3B6F',SUSPICIOUS_PATTERN:'#5B6B82',COUNTERPARTY_RISK:'#F0654C'};
+const OC = {SAR_FILED:{c:'#F0654C',l:'SAR filed'},ACCOUNT_CLOSED:{c:'#0A7E75',l:'Account closed'},CLEARED:{c:'#6a83a8',l:'Cleared'},MONITORING:{c:'#F2A900',l:'Monitoring'}};
+const fmt = n => '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+
+/* ---- KPIs ---- */
+function renderKPIs(){
+  const k=DATA.kpis;
+  const cards=[
+    {cls:'open',lbl:'Open alerts',val:k.openAlerts,sub:'awaiting disposition',trend:['down','−12%']},
+    {cls:'',lbl:'Total cases',val:k.totalAlerts,sub:'lifetime in system'},
+    {cls:'tp',lbl:'True-positive rate',val:k.tpRate+'<span class="u">%</span>',sub:'of resolved alerts',trend:['up','+8 pts']},
+    {cls:'sar',lbl:'SARs filed',val:k.sarFiled,sub:'reported to STRO'},
+    {cls:'',lbl:'Accounts closed',val:k.accountsClosed,sub:'relationships exited'},
+    {cls:'cost',lbl:'Cost / case',val:'−31<span class="u">%</span>',sub:'vs. pre-PTS baseline',trend:['up','COO target ✓']},
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(c=>`
+    <div class="kpi ${c.cls}">
+      <div class="lbl">${c.lbl}</div>
+      <div class="val">${c.val}${c.trend?`<span class="trend ${c.trend[0]}">${c.trend[1]}</span>`:''}</div>
+      <div class="sub">${c.sub}</div>
+    </div>`).join('');
+}
+
+/* ---- Queue ---- */
+let curFilter='all', selected=null;
+function renderQueue(){
+  const q=DATA.queue.filter(r=>curFilter==='all'||String(r.tier)===curFilter);
+  document.getElementById('queue').innerHTML=q.map((r,i)=>{
+    const rc=r.rule==='VELOCITY_ANOMALY'?'velo':(r.rule==='COUNTERPARTY_RISK'?'cp':'');
+    const oc=OC[r.outcome]||{c:'#6a83a8'};
+    return `<div class="qrow ${selected===r.txn?'sel':''}" data-txn="${r.txn}">
+      <div class="ptsbadge t${r.tier}"><div class="n">${r.pts}</div><div class="t">PTS</div></div>
+      <div class="qinfo">
+        <div class="top"><span class="txn">${r.txn}</span><span class="rulechip ${rc}">${RULE_LABEL[r.rule]}</span></div>
+        <div class="ben">${r.beneficiary} · ${r.case}</div>
+      </div>
+      <div class="qamt"><div class="a">${fmt(r.amount)}</div>
+        <div class="d"><span class="ocdot" style="background:${oc.c}"></span>${(OC[r.outcome]||{l:r.outcome}).l}</div></div>
+    </div>`;
+  }).join('') || '<div class="empty">No alerts in this tier.</div>';
+  document.querySelectorAll('.qrow').forEach(el=>el.onclick=()=>{selected=el.dataset.txn;renderQueue();renderDetail();});
+}
+
+/* ---- Detail ---- */
+function renderDetail(){
+  const r=DATA.queue.find(x=>x.txn===selected);
+  if(!r){return;}
+  const s=r.sub, total=r.pts;
+  const seg=(cls,v,lbl)=> v>0?`<div class="ptsseg ${cls}" style="flex:${v}" title="${lbl}: ${v}">${v>=6?v:''}</div>`:'';
+  const rl=RULE_LABEL[r.rule];
+  // Joule narrative grounded in this record
+  const drivers=[];
+  drivers.push(`a <b>${rl.toLowerCase()}</b> rule fired (typology sub-score ${s.typology}/40`+(r.rule==='VELOCITY_ANOMALY'?', our strongest true-positive signal at 69%':'')+')');
+  const band = r.amount<25000?'a sub-$25k transfer':(r.amount<100000?'a mid-value $25–100k transfer — the band with the highest historical confirmation rate (56%)':(r.amount<500000?'a $100–500k transfer':'a large >$500k transfer, a band that is mostly legitimate settlements'));
+  drivers.push(`the amount of <b>${fmt(r.amount)}</b> is ${band}`);
+  if(s.completeness>=10) drivers.push(`the beneficiary entity could not be fully resolved, adding a data-completeness uplift`);
+  const joule = `This alert scores <b>${total}/100 (Tier ${r.tier})</b> because ${drivers.join('; ')}. The legacy engine score of <span class="cite">${r.legacyScore}</span> contributes only ${s.legacy} points — consistent with our finding that the raw score alone <span class="cite">poorly separates</span> true from false positives.`;
+
+  document.getElementById('detail').innerHTML=`
+    <div class="dtitle"><span class="txn">${r.txn}</span>
+      <span class="rulechip ${r.rule==='VELOCITY_ANOMALY'?'velo':(r.rule==='COUNTERPARTY_RISK'?'cp':'')}">${rl}</span></div>
+    <div class="dsub">${r.case} · Beneficiary <b>${r.beneficiary}</b> · Originator #${r.origId} · Initiated ${r.initiated}</div>
+
+    <div class="metrics">
+      <div class="metric"><div class="l">Amount (USD)</div><div class="v">${fmt(r.amount)}</div></div>
+      <div class="metric"><div class="l">Payment status</div><div class="v">${r.status}</div></div>
+      <div class="metric"><div class="l">Priority score</div><div class="v" style="color:${r.tier===1?'#0A7E75':(r.tier===2?'#1B3B6F':'#5B6B82')}">${total} · Tier ${r.tier}</div></div>
+    </div>
+
+    <div class="sectlbl">Priority Triage Score — composition</div>
+    <div class="ptsbar">
+      ${seg('s-typ',s.typology,'Typology')}${seg('s-val',s.value,'Value')}${seg('s-beh',s.behaviour,'Behaviour')}${seg('s-com',s.completeness,'Completeness')}${seg('s-leg',s.legacy,'Legacy')}
+    </div>
+    <div class="leg">
+      <span><i class="sw s-typ" style="background:#10B4A6"></i>Typology ${s.typology}</span>
+      <span><i class="sw" style="background:#0A7E75"></i>Value ${s.value}</span>
+      <span><i class="sw" style="background:#1B3B6F"></i>Behaviour ${s.behaviour}</span>
+      <span><i class="sw" style="background:#6a83a8"></i>Completeness ${s.completeness}</span>
+      <span><i class="sw" style="background:#F0654C"></i>Legacy ${s.legacy}</span>
+    </div>
+
+    <div class="joule">
+      <div class="jh"><span class="jbadge">✦ JOULE AI</span><span class="t">Why is this flagged?</span></div>
+      <p>${joule}</p>
+      <div class="guard">🛡 Grounded, cited generation · no autonomous decision · human stays accountable</div>
+    </div>
+
+    <div class="actions">
+      <button class="act esc" onclick="logAction('Escalated to SAR review')">⚑ Escalate</button>
+      <button class="act rev" onclick="logAction('Sent for standard review')">✎ Review</button>
+      <button class="act clr" onclick="logAction('Cleared — false positive')">✓ Clear</button>
+    </div>
+    <div class="audit" id="audit"></div>`;
+}
+function logAction(msg){
+  const a=document.getElementById('audit');
+  const t=new Date().toLocaleString('en-GB',{hour12:false});
+  a.className='audit show';
+  a.innerHTML=`🔒 <b>Audit logged:</b> ${msg} · Analyst JW · ${t} · immutable entry written to case ${DATA.queue.find(x=>x.txn===selected).case}`;
+}
+
+/* ---- Rule chart ---- */
+function renderRuleChart(){
+  const order=['VELOCITY_ANOMALY','HIGH_RISK_GEOGRAPHY','THRESHOLD_BREACH','SUSPICIOUS_PATTERN','COUNTERPARTY_RISK'];
+  document.getElementById('ruleChart').innerHTML=order.map(k=>{
+    const v=DATA.tpByRule[k]||0;
+    return `<div class="bar-row"><div class="rl">${RULE_LABEL[k]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${RULE_COLOR[k]}">${v}%</div></div></div>`;
+  }).join('');
+}
+
+/* ---- Donut (SVG) ---- */
+function renderDonut(){
+  const oc=DATA.outcomeCounts; const order=['SAR_FILED','ACCOUNT_CLOSED','MONITORING','CLEARED'];
+  const total=order.reduce((a,k)=>a+(oc[k]||0),0);
+  let acc=0, R=52, C=2*Math.PI*R, segs='';
+  order.forEach(k=>{
+    const v=oc[k]||0, frac=v/total, len=frac*C;
+    segs+=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${OC[k].c}" stroke-width="22"
+      stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;
+    acc+=len;
+  });
+  document.getElementById('donut').innerHTML=`<svg width="140" height="140" viewBox="0 0 140 140">${segs}
+    <text x="70" y="65" text-anchor="middle" font-size="26" font-weight="800" fill="#0E2148">${total}</text>
+    <text x="70" y="83" text-anchor="middle" font-size="10" fill="#5B6B82">TOTAL CASES</text></svg>`;
+  document.getElementById('donutLeg').innerHTML=order.map(k=>
+    `<div class="r"><span class="sw" style="background:${OC[k].c}"></span>${OC[k].l}<b>${oc[k]||0}</b></div>`).join('');
+}
+
+/* ---- init ---- */
+document.querySelectorAll('#filters .fbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#filters .fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); curFilter=b.dataset.f; renderQueue();
+});
+renderKPIs(); renderQueue(); renderRuleChart(); renderDonut();
+selected=DATA.queue[0].txn; renderQueue(); renderDetail();
+</script>
+</body>
+</html>

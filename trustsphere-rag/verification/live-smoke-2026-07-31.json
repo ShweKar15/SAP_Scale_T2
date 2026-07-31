@@ -1,0 +1,45 @@
+{
+  "verification_date": "2026-07-31",
+  "data_scope": "synthetic demo corpus plus HANA-derived alert snapshot",
+  "credentials_redacted": true,
+  "status": "PASSED",
+  "hana": {
+    "source_schema": "TEAM_02",
+    "application_schema": "TEAM_02_USER",
+    "vector_cosine_self_similarity": 1.0,
+    "chunk_rows": 5,
+    "audit_rows_after_run": 6,
+    "embedding_dimension": 1536,
+    "retrieval_mode": "exact cosine with NO_VECTOR_INDEX",
+    "minimum_similarity": 0.25,
+    "effective_time_source": "snapshot as_of",
+    "encrypted_transport_and_certificate_validation_required": true
+  },
+  "ai_core": {
+    "resource_group": "team-02",
+    "api": "Orchestration V2",
+    "embedding_model_requested": "text-embedding-3-small",
+    "embedding_version_requested": "latest",
+    "embedding_model_returned": "text-embedding-3-small",
+    "chat_model_requested": "gpt-4o-mini",
+    "chat_version_requested": "latest",
+    "chat_model_returned": "gpt-4o-mini-2024-07-18",
+    "model_request_id": "62be1c0b-921e-94e2-9324-30be3676d22c"
+  },
+  "result": {
+    "subject_id": "ALERT-16538",
+    "bundle_hash": "a4e8640a8fa72b6b8fce13f0ef828586b4515ec12e35f906b51e273e701f0c1b",
+    "response_hash": "4fe5c4092c1e687519338fc5a49a58455c8d61c771b0cfbc614cb14c6d65c3db",
+    "generation_mode": "SAP_AI_CORE_ORCHESTRATION_V2",
+    "validation_status": "PASSED",
+    "warnings": [],
+    "model_prose_displayed": false,
+    "duplicate_selections_deduplicated": true,
+    "human_review_required": true
+  },
+  "evidence": [
+    "live CLI result",
+    "live HANA capability and row-count check",
+    "redacted HANA audit insertion"
+  ]
+}
