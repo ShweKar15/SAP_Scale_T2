@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store
+.env
+.env.*
+*.env
+*credentials*.json
+*service-key*.json
+*service-binding*.json
+run-output/*
+!run-output/.gitkeep

@@ -1,0 +1,80 @@
+Data Analytics report                                                                           Jul 30, 2026, 3:50 PM
+HANA Triage Weighting Readiness                                                                 UTC
+Assessment of whether the current SAP HANA Cloud alert data can support defensible
+triage weights and a four-hour false-positive review target.
+
+Executive Summary
+      The connection works and the database contains enough resolved alerts to test factor separation. The
+      assessment used 3,446 resolved alerts: 965 true positives and 2,481 false positives.
+      The existing numeric risk components cannot support defensible new weights. Their best-direction
+      AUC values range from 0.501 to 0.514, effectively chance-level discrimination.
+      The current timing fields cannot establish a reduction from two days to under four hours. Every closed
+      case has exactly 720 elapsed hours, while alert durations include negative values and do not measure active
+      analyst touch time.
+      Proceed with a two-part design: obtain valid workflow timestamps or touch-time data, then calibrate an
+      interpretable triage policy subject to a high-risk recall guardrail.
+Existing numeric scores do not separate true and false positives
+A useful weighting factor should rank materially risky alerts above false positives on unseen cases. Here, all seven
+numeric components sit almost exactly on the 0.5 chance line. Recombining these same components with different
+weights is therefore unlikely to create a reliable triage score without stronger underlying features.
+Source: SAP HANA Cloud resolved alerts and transaction risk scores
+Tables: TEAM_02_USER.RISK_ALERTS, TEAM_02_USER.TRANSACTION_RISK_SCORES
+Discrimination of existing numeric risk components
+Source: SAP HANA Cloud resolved alerts and transaction risk scores
+Tables: TEAM_02_USER.RISK_ALERTS, TEAM_02_USER.TRANSACTION_RISK_SCORES
+Component Best Direction Auc
+Velocity                    0.51
+Amount                      0.51
+Frequency                   0.51
+Counterparty                0.51
+Overall                      0.5
+Geography                    0.5
+Pattern                      0.5
+Alert typology offers only modest separation
+True-positive rates range from 25.6% for threshold breaches to 30.3% for counterparty-risk alerts, compared with
+an overall resolved-alert rate of 28.0%. Typology may remain an explainable expert factor, but the observed spread
+is too small to justify the proposed 40% weight by itself.
+Source: SAP HANA Cloud resolved alert typologies
+Table: TEAM_02_USER.RISK_ALERTS
+Resolved-alert performance by alert type
+Source: SAP HANA Cloud resolved alert typologies
+Table: TEAM_02_USER.RISK_ALERTS
+Alert type                    Resolved alerts True positives True-positive rate
+COUNTERPARTY_RISK                       670              203              30.3%
+VELOCITY_ANOMALY                        731              207              28.3%
+SUSPICIOUS_PATTERN                      691              194              28.1%
+HIGH_RISK_GEOGRAPHY                     677              188              27.8%
+THRESHOLD_BREACH                        677              173              25.6%
+Review-time evidence is not fit for the four-hour claim
+The timing fields describe elapsed timestamps rather than active analyst effort, and their distributions are
+internally implausible. Weight calibration can still target true-positive prioritisation, but it cannot currently quantify
+analyst-hours saved or demonstrate an under-four-hour false-positive workflow.
+Source: SAP HANA Cloud case and alert timing quality checks
+Tables: TEAM_02_USER.COMPLIANCE_CASES, TEAM_02_USER.RISK_ALERTS, TEAM_02_USER.CASE_ALERTS
+Data limitations affecting weight calibration
+Source: SAP HANA Cloud case and alert timing quality checks
+Tables: TEAM_02_USER.COMPLIANCE_CASES, TEAM_02_USER.RISK_ALERTS, TEAM_02_USER.CASE_ALERTS
+Severity Finding                                    Evidence
+Critical Closed-case durations are constant All 344 closed cases have exactly 720 elapsed hours.
+High Alert timestamps are inconsistent 25 resolved alerts have resolution times before creation; median el
+High Case labels conflict                   SAR_FILED is true for 33 cleared cases and false for 54 cases who
+Medium Case-alert links are duplicated      580 links cover 538 distinct alerts; 42 links repeat an alert across c
+Recommended next steps
+   1. Capture or provide alert assignment, first-open, investigation-start, decision, close, and active-touch
+      timestamps.
+   2. Define a material-positive label separately from workflow outcomes: SAR filed, account closed, or
+      compliance-confirmed true positive.
+   3. Train and cross-validate an interpretable score using only information available when the alert was created.
+   4. Select tier thresholds by maximising false-positive analyst-hours saved subject to an agreed material-
+      positive recall floor.
+   5. Pilot the expedited workflow with human approval and measure actual touch time before claiming the four-
+      hour outcome.
+Further questions
+     Is “two days” measured as business elapsed time, calendar elapsed time, or active analyst touch time?
+     What minimum recall is required for SAR and account-closure cases: 95%, 98%, or another threshold?
+     Is there a separate source containing analyst activity events or workflow audit timestamps?
+Caveats and assumptions
+The database appears to contain synthetic or generated records and does not reproduce the case brief’s 90–95%
+false-positive baseline: resolved alerts are 72.0% false positives. AUC values test discrimination, not causal
+operational impact. No customer-identifying records were included in this report.
+

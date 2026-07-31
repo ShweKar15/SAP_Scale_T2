@@ -1,0 +1,24 @@
+{
+  "verification_date": "2026-07-31",
+  "status": "PASSED",
+  "policy": "real-data-only",
+  "accepted_source_modes": [
+    "REAL_PUBLIC_DATASET",
+    "REAL_PUBLIC_BLOCKCHAIN",
+    "REAL_REGULATORY_DATA",
+    "APPROVED_CUSTOMER_DATA"
+  ],
+  "current_source": {
+    "classification": "VERIFIED_HANA_SNAPSHOT_SYNTHETIC",
+    "accepted": false
+  },
+  "checks": {
+    "workbench_connected": false,
+    "alert_queue_http_status": 412,
+    "explanation_http_status": 412,
+    "model_call_made": false,
+    "decision_http_status": 412,
+    "hana_decision_written": false
+  },
+  "result": "The current synthetic source is rejected before queue display, model generation, or decision persistence."
+}

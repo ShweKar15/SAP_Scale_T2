@@ -1,0 +1,44 @@
+{
+  "verification_date": "2026-07-31",
+  "data_scope": "synthetic HANA-derived TrustSphere alert snapshot",
+  "credentials_redacted": true,
+  "status": "PASSED",
+  "workbench": {
+    "subject_id": "ALERT-16538",
+    "mode_detected": "LIVE_SAP_RAG",
+    "request_budget_per_minute": 80,
+    "tenant_limit_per_minute": 100
+  },
+  "explanation": {
+    "intent": "WHY_PRIORITISED",
+    "generation_mode": "SAP_AI_CORE_ORCHESTRATION_V2",
+    "validation_status": "PASSED",
+    "retrieval_status": "RETRIEVED",
+    "cache_status": "MISS",
+    "model_name": "gpt-4o-mini-2024-07-18",
+    "model_version": "latest",
+    "model_request_id": "451cb229-63bd-9b98-b699-6d3b757926e5",
+    "human_review_required": true,
+    "audit_persistence": "SAP_HANA",
+    "audit_receipt_status": "APPENDED"
+  },
+  "decision": {
+    "synthetic_smoke_test": true,
+    "action": "ESCALATE_REVIEW",
+    "consequential_action_taken": false,
+    "receipt_id": "77828c6c7a1c430fa297a468666ad567",
+    "persistence": "SAP_HANA",
+    "readback_confirmed": true,
+    "policy_version": "exposure-routing-v1",
+    "evidence_ids": [
+      "ALERT-16538",
+      "TXN-052662"
+    ]
+  },
+  "evidence": [
+    "live FastAPI health response",
+    "workbench server-route status response",
+    "live workbench explanation response",
+    "HANA decision receipt and readback"
+  ]
+}
